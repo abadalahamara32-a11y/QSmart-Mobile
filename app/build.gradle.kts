@@ -1,17 +1,28 @@
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
+name: Build Android APK
 
-android {
-    namespace = "com.qsmart.analyzer"
-    compileSdk = 35
+on:
+  push:
+  workflow_dispatch:
 
-    defaultConfig {
-        applicationId = "com.qsmart.analyzer"
-        minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
-    }
-}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        run: gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QSmart-debug
+          path: app/build/outputs/apk/debug/*.apk
